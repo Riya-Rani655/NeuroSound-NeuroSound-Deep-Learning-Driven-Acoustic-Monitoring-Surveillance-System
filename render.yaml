@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: neurosound-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: FRONTEND_ORIGINS
+        value: https://neurosound-web.onrender.com
+      - key: PYTHONUNBUFFERED
+        value: "1"
+
+  - type: web
+    name: neurosound-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://neurosound-api.onrender.com

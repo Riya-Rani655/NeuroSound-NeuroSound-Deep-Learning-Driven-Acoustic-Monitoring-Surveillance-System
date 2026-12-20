@@ -136,3 +136,7 @@ Push this folder to a GitHub repository and deploy it on Streamlit Community Clo
 - Repository: your GitHub repo
 - Branch: `main`
 - Entrypoint file: `app.py`
+
+### Render and Hugging Face deployment files
+
+This repository includes `render.yaml` for a Render Blueprint containing the FastAPI backend and Vite frontend services. The Hugging Face demo entrypoint is under `huggingface/`.

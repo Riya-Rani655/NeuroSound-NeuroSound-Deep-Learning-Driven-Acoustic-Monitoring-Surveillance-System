@@ -1,0 +1,9 @@
+gradio>=5.49,<6
+librosa
+numpy
+soundfile
+soxr
+torch
+joblib==1.6.0
+scikit-learn==1.7.2
+panns-inference
