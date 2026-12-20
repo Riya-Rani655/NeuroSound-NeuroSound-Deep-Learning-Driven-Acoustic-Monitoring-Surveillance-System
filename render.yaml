@@ -21,7 +21,7 @@ services:
       - key: PYTORCH_CUDA_ALLOC_CONF
         value: "max_split_size_mb:64"
       - key: NEUROSOUND_INFERENCE_MODE
-        value: "cnn"
+        value: "heuristic"
 
   - type: web
     name: neurosound-web
