@@ -10,6 +10,16 @@ services:
         value: https://neurosound-web.onrender.com
       - key: PYTHONUNBUFFERED
         value: "1"
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: MKL_NUM_THREADS
+        value: "1"
+      - key: MALLOC_ARENA_MAX
+        value: "2"
+      - key: PYTORCH_CUDA_ALLOC_CONF
+        value: "max_split_size_mb:64"
 
   - type: web
     name: neurosound-web

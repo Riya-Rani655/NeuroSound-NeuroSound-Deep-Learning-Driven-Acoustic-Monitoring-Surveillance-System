@@ -10,6 +10,7 @@ import numpy as np
 import soundfile as sf
 import torch
 import csv
+import gc
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from typing import List
 from fastapi.middleware.cors import CORSMiddleware
@@ -67,6 +68,8 @@ def load_runtime():
 
     classifier_bundle = joblib.load(CLASSIFIER_PATH)
     torch_load = torch.load
+    torch.set_num_threads(1)
+    torch.set_grad_enabled(False)
 
     def load_panns_checkpoint(*args, **kwargs):
         kwargs.setdefault("weights_only", False)
@@ -197,6 +200,7 @@ def classify_waveform(waveform):
     clipwise_output, embedding = audio_tagger.inference(
         np.expand_dims(waveform.astype(np.float32, copy=False), axis=0)
     )
+    gc.collect()
     clipwise = np.asarray(clipwise_output[0]).reshape(-1)
     classifiers = classifier_bundle["classifiers"]
     class_names = classifier_bundle["class_names"]
