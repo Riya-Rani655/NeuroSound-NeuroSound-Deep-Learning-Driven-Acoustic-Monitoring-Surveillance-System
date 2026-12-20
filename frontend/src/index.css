@@ -1,0 +1,76 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap');
+
+:root {
+  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+  color: #e4eee7;
+  background: #101714;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  --mint: #86d9b0;
+  --mint-line: #5da87f;
+  --mint-wash: #1b2b22;
+  --muted: #829187;
+  --line: #29362e;
+  --text: #e4eee7;
+  --panel: #121915;
+  --surface: #111915;
+  --serif: 'DM Serif Display', Georgia, serif;
+}
+
+:root[data-theme='day'] {
+  color: #183127;
+  background: #edf5f0;
+  --mint: #287c5a;
+  --mint-line: #72a990;
+  --mint-wash: #dcece4;
+  --muted: #68796f;
+  --line: #cad8d0;
+  --text: #183127;
+  --panel: #f8fbf9;
+  --surface: #eef5f1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 73% 10%, #1b34261d, transparent 36%),
+    #101714;
+}
+
+:root[data-theme='day'] body {
+  background:
+    radial-gradient(ellipse at 73% 10%, #72b79924, transparent 36%),
+    #edf5f0;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button:focus-visible,
+a:focus-visible,
+audio:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: #0f1913;
+  background: #86d9b0;
+}

@@ -1,0 +1,10 @@
+*.pdf binary
+*.pptx binary
+*.xlsx binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.wav binary
+*.npy binary
+*.keras binary
+*.joblib binary

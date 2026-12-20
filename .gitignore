@@ -1,0 +1,18 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+
+# Local ESC-50 dataset and extracted feature caches
+ESC-50/
+data/
+panns_results/*embeddings.npy
+panns_results/*embeddings.json
+mhubert_results/*features.npy
+mhubert_results/*features.json
+
+# Local scratch files
+Pasted Image

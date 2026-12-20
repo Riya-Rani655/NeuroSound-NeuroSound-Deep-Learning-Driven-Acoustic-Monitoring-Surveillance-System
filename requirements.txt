@@ -1,0 +1,16 @@
+streamlit
+tensorflow
+librosa
+numpy
+pandas
+scikit-learn==1.7.2
+torch
+transformers
+joblib==1.6.0
+panns-inference
+matplotlib
+soundfile
+soxr
+fastapi
+uvicorn[standard]
+python-multipart
