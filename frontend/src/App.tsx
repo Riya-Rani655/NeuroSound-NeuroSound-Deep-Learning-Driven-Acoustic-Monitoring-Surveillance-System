@@ -252,6 +252,8 @@ function App() {
 
     setLoading(true)
     setError('')
+    const controller = new AbortController()
+    const timeoutId = window.setTimeout(() => controller.abort(), 180_000)
 
     try {
       let file = selectedFile
@@ -272,7 +274,13 @@ function App() {
       const response = await fetch(apiUrl('/api/predict'), {
         method: 'POST',
         body: formData,
+        signal: controller.signal,
       })
+      if (response.status === 502) {
+        throw new Error(
+          'The hosted backend could not complete PANNs inference. Render likely needs more memory.',
+        )
+      }
       const result = (await response.json()) as Prediction & { detail?: string }
       if (!response.ok) {
         throw new Error(result.detail ?? 'Could not analyze this audio.')
@@ -291,12 +299,17 @@ function App() {
         ].slice(0, 4),
       )
     } catch (caught) {
-      setError(
-        caught instanceof Error
-          ? caught.message
-          : 'Something went wrong while analyzing the audio.',
-      )
+      if (caught instanceof DOMException && caught.name === 'AbortError') {
+        setError('Analysis timed out after 3 minutes. The hosted PANNs service needs more memory.')
+      } else {
+        setError(
+          caught instanceof Error
+            ? caught.message
+            : 'Something went wrong while analyzing the audio.',
+        )
+      }
     } finally {
+      window.clearTimeout(timeoutId)
       setLoading(false)
     }
   }
@@ -426,19 +439,32 @@ function App() {
     setInvestigationLoading(true)
     setError('')
     setInvestigation(null)
+    const controller = new AbortController()
+    const timeoutId = window.setTimeout(() => controller.abort(), 180_000)
     try {
       const formData = new FormData()
       investigationFiles.forEach((file) => formData.append('files', file))
       const response = await fetch(apiUrl('/api/investigate'), {
         method: 'POST',
         body: formData,
+        signal: controller.signal,
       })
+      if (response.status === 502) {
+        throw new Error(
+          'The hosted backend could not complete PANNs inference. Render likely needs more memory.',
+        )
+      }
       const data = await response.json() as InvestigationReport & { detail?: string }
       if (!response.ok) throw new Error(data.detail ?? 'Investigation failed.')
       setInvestigation(data)
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : 'Investigation failed.')
+      if (caught instanceof DOMException && caught.name === 'AbortError') {
+        setError('Investigation timed out after 3 minutes. The hosted PANNs service needs more memory.')
+      } else {
+        setError(caught instanceof Error ? caught.message : 'Investigation failed.')
+      }
     } finally {
+      window.clearTimeout(timeoutId)
       setInvestigationLoading(false)
     }
   }
