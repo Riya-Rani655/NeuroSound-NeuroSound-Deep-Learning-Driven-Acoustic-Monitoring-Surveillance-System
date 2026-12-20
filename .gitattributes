@@ -9,6 +9,7 @@
 *.keras binary
 *.joblib binary
 models/*.joblib filter=lfs diff=lfs merge=lfs -text
+huggingface/models/*.joblib filter=lfs diff=lfs merge=lfs -text
 models/*.keras filter=lfs diff=lfs merge=lfs -text
 mhubert_results/*.npy filter=lfs diff=lfs merge=lfs -text
 panns_results/*.npy filter=lfs diff=lfs merge=lfs -text
