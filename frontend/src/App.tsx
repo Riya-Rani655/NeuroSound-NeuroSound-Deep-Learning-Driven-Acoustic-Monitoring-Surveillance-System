@@ -1146,13 +1146,8 @@ function App() {
       </main>
 
       <footer className="footer">
-        <a className="footer-brand" href="https://github.com/nidhikumari244/environmental-audio-recognition" target="_blank" rel="noreferrer">
-          NeuroSound <span>↗</span>
-        </a>
+        <span className="footer-brand">NeuroSound</span>
         <span>Research prototype · ESC-50 · PANNs CNN14 + SVM</span>
-        <a href="https://github.com/nidhikumari244/environmental-audio-recognition" target="_blank" rel="noreferrer">
-          View source code
-        </a>
       </footer>
     </div>
   )
