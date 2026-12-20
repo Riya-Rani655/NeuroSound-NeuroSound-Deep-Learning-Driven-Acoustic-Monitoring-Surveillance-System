@@ -35,6 +35,9 @@ DURATION_SECONDS = 5
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
 MAX_INVESTIGATION_SECONDS = 30
 MAX_INVESTIGATION_FILES = 3
+INFERENCE_MODE = os.getenv("NEUROSOUND_INFERENCE_MODE", "panns").lower()
+CNN_MODEL_PATH = PROJECT_DIR / "models" / "final_demo_model_best.keras"
+CNN_FALLBACK_PATH = PROJECT_DIR / "models" / "final_demo_model.keras"
 
 app = FastAPI(
     title="NeuroSound API",
@@ -81,6 +84,18 @@ def load_runtime():
         device="cuda" if torch.cuda.is_available() else "cpu",
     )
     return classifier_bundle, audio_tagger
+
+
+@lru_cache(maxsize=1)
+def load_cnn_runtime():
+    import tensorflow as tf
+
+    model_path = CNN_MODEL_PATH if CNN_MODEL_PATH.is_file() else CNN_FALLBACK_PATH
+    if not model_path.is_file():
+        raise RuntimeError(f"CNN model bundle not found: {model_path}")
+    tf.keras.utils.disable_interactive_logging()
+    model = tf.keras.models.load_model(model_path, compile=False)
+    return model
 
 
 def image_url_for(label):
@@ -190,6 +205,61 @@ def voice_estimate_from_scores(labels, scores):
 
 
 def classify_waveform(waveform):
+    if INFERENCE_MODE == "cnn":
+        import tensorflow as tf
+
+        cnn_waveform = np.asarray(waveform, dtype=np.float32).reshape(-1)
+        if cnn_waveform.size < SAMPLE_RATE * DURATION_SECONDS:
+            cnn_waveform = np.pad(
+                cnn_waveform,
+                (0, SAMPLE_RATE * DURATION_SECONDS - cnn_waveform.size),
+            )
+        else:
+            cnn_waveform = cnn_waveform[: SAMPLE_RATE * DURATION_SECONDS]
+
+        cnn_waveform = librosa.resample(
+            cnn_waveform,
+            orig_sr=SAMPLE_RATE,
+            target_sr=16_000,
+        )
+        sample_count = 16_000 * DURATION_SECONDS
+        if cnn_waveform.size < sample_count:
+            cnn_waveform = np.pad(cnn_waveform, (0, sample_count - cnn_waveform.size))
+        else:
+            cnn_waveform = cnn_waveform[:sample_count]
+
+        mel = librosa.feature.melspectrogram(
+            y=cnn_waveform,
+            sr=16_000,
+            n_fft=1024,
+            hop_length=512,
+            n_mels=128,
+        )
+        logmel = librosa.power_to_db(mel, ref=np.max)
+        logmel = (logmel - logmel.mean()) / (logmel.std() + 1e-8)
+        features = np.expand_dims(logmel.astype(np.float32), axis=(0, -1))
+        model = load_cnn_runtime()
+        probabilities = np.asarray(model(features, training=False).numpy()[0])
+        top_indices = np.argsort(probabilities)[::-1][:5]
+        top_predictions = [
+            {
+                "label": CLASS_NAMES[int(index)],
+                "probability": float(probabilities[int(index)]) * 100,
+            }
+            for index in top_indices
+        ]
+        predicted_label = top_predictions[0]["label"]
+        return {
+            "label": predicted_label,
+            "confidence": top_predictions[0]["probability"],
+            "top_predictions": top_predictions,
+            "audioset_predictions": [],
+            "speech_candidates": [],
+            "voice_estimate": None,
+            "image_url": image_url_for(predicted_label),
+            "processed_seconds": DURATION_SECONDS,
+        }
+
     classifier_bundle, audio_tagger = load_runtime()
     sample_count = SAMPLE_RATE * DURATION_SECONDS
     if waveform.size < sample_count:
@@ -282,8 +352,14 @@ def candidate_image_url(label):
 def health():
     return {
         "status": "online",
-        "model": "PANNs CNN14 + five-model SVM ensemble",
-        "model_bundle_available": CLASSIFIER_PATH.is_file(),
+        "model": (
+            "CNN + ESC-50 classifier"
+            if INFERENCE_MODE == "cnn"
+            else "PANNs CNN14 + five-model SVM ensemble"
+        ),
+        "model_bundle_available": (
+            CNN_MODEL_PATH.is_file() or CNN_FALLBACK_PATH.is_file()
+        ) if INFERENCE_MODE == "cnn" else CLASSIFIER_PATH.is_file(),
     }
 
 

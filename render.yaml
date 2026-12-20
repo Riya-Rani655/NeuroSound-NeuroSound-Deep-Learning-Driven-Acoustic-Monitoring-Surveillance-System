@@ -2,7 +2,7 @@ services:
   - type: web
     name: neurosound-api
     runtime: python
-    plan: standard
+    plan: free
     buildCommand: pip install -r backend/requirements.txt
     startCommand: uvicorn backend.main:app --host 0.0.0.0 --port $PORT
     envVars:
@@ -20,6 +20,8 @@ services:
         value: "2"
       - key: PYTORCH_CUDA_ALLOC_CONF
         value: "max_split_size_mb:64"
+      - key: NEUROSOUND_INFERENCE_MODE
+        value: "cnn"
 
   - type: web
     name: neurosound-web

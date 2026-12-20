@@ -7,6 +7,7 @@ soundfile
 soxr
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.6.0
+tensorflow-cpu==2.20.0
 joblib==1.6.0
 scikit-learn==1.7.2
 panns-inference
