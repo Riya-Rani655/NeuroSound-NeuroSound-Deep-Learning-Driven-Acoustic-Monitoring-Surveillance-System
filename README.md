@@ -27,6 +27,15 @@ The evaluation report, fold metrics, and aggregate confusion matrix are in `pann
 
 The PANNs SVM bundle (`models/panns_esc50_classifier.joblib`, about 75 MB) is included so the deployed app can use PANNs. The ESC-50 audio dataset, pretrained PANNs checkpoint, and extracted feature caches are not included. On startup, the app downloads the AudioSet labels CSV and roughly 312 MB checkpoint to the user's home cache if they are missing, so the first startup can take longer and requires internet access.
 
+Large model, image, audio, PDF, presentation, workbook, and `.keras` files are managed with Git LFS. Clone with Git LFS installed:
+
+```powershell
+git lfs install
+git clone https://github.com/Riya-Rani655/NeuroSound-NeuroSound-Deep-Learning-Driven-Acoustic-Monitoring-Surveillance-System.git
+cd NeuroSound-NeuroSound-Deep-Learning-Driven-Acoustic-Monitoring-Surveillance-System
+git lfs pull
+```
+
 ## Retrain the multi-kernel model
 
 Set `ESC50_DIR` to the folder containing the ESC-50 `meta` and `audio` directories, then run:
