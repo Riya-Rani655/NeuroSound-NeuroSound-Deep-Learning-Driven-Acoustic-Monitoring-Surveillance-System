@@ -1,5 +1,10 @@
 # NeuroSound: Deep Learning-Driven Acoustic Monitoring & Surveillance System
 
+## Live Deployment
+
+- **Web application:** https://neurosound-web.onrender.com
+- **Backend API documentation:** https://neurosound-api.onrender.com/docs
+
 NeuroSound is an environmental-audio analysis project built around ESC-50 and AudioSet-pretrained PANNs CNN14. PANNs extracts 2048-dimensional embeddings and provides broad AudioSet sound categories, while a five-model SVM ensemble classifies audio across 50 ESC-50 categories.
 
 The primary React + FastAPI interface supports WAV uploads, prepared demo clips, browser microphone recording, five-second window analysis, human-review flags, PANNs/ESC-50 candidate scores, audio playback, CSV/PDF exports, and Day/Night themes.
