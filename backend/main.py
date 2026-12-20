@@ -99,6 +99,36 @@ def load_audioset_labels():
     return labels
 
 
+def decode_wav_bytes(audio_bytes):
+    try:
+        with io.BytesIO(audio_bytes) as audio_file:
+            waveform, source_rate = sf.read(
+                audio_file,
+                dtype="float32",
+                always_2d=False,
+            )
+        if getattr(waveform, "ndim", 1) > 1:
+            waveform = np.mean(waveform, axis=1)
+        waveform = np.asarray(waveform, dtype=np.float32).reshape(-1)
+        if source_rate != SAMPLE_RATE:
+            waveform = librosa.resample(
+                waveform,
+                orig_sr=int(source_rate),
+                target_sr=SAMPLE_RATE,
+            )
+        return waveform
+    except (sf.LibsndfileError, ValueError, RuntimeError, EOFError):
+        try:
+            waveform, _ = librosa.load(
+                io.BytesIO(audio_bytes),
+                sr=SAMPLE_RATE,
+                mono=True,
+            )
+            return np.asarray(waveform, dtype=np.float32).reshape(-1)
+        except (sf.LibsndfileError, ValueError, RuntimeError, EOFError):
+            raise
+
+
 def speech_candidates_from_scores(labels, scores, limit=5):
     speech_terms = (
         "speech",
@@ -305,9 +335,7 @@ async def predict(file: UploadFile = File(...)):
         raise HTTPException(status_code=413, detail="The WAV file must be 25 MB or smaller.")
 
     try:
-        waveform, _ = librosa.load(
-            io.BytesIO(audio_bytes), sr=SAMPLE_RATE, mono=True
-        )
+        waveform = decode_wav_bytes(audio_bytes)
     except (sf.LibsndfileError, ValueError, RuntimeError, EOFError) as error:
         raise HTTPException(
             status_code=400, detail="Could not decode this WAV file."
@@ -345,9 +373,7 @@ async def investigate(files: List[UploadFile] = File(...)):
             )
 
         try:
-            waveform, _ = librosa.load(
-                io.BytesIO(audio_bytes), sr=SAMPLE_RATE, mono=True
-            )
+            waveform = decode_wav_bytes(audio_bytes)
         except (sf.LibsndfileError, ValueError, RuntimeError, EOFError) as error:
             raise HTTPException(
                 status_code=400,
